@@ -1,0 +1,63 @@
+name: Bug Report
+description: Сообщить об ошибке в работе расширения
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за отчёт! Пожалуйста, заполните детали ниже, чтобы мы могли быстрее воспроизвести и исправить проблему.
+  - type: textarea
+    id: description
+    attributes:
+      label: Описание проблемы
+      description: Что именно работает не так, как ожидалось?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги воспроизведения
+      placeholder: |
+        1. Открыть сайт ...
+        2. Выделить текст / нажать «Перевести страницу» ...
+        3. Увидеть ошибку ...
+    validations:
+      required: true
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Затронутый режим
+      options:
+        - Перевод всей страницы
+        - Перевод выделенного текста
+        - Перевод вводимого текста (поля на сайтах)
+        - Перевод в окне расширения (Popup)
+        - Настройки / история
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Движок перевода
+      options:
+        - Google Translate (по умолчанию)
+        - Локальная нейросеть (Ollama / LM Studio / llama.cpp)
+        - Встроенная нейросеть браузера (Chrome AI)
+        - DeepL API
+        - LibreTranslate
+        - OpenAI-совместимый API
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Браузер и ОС
+      placeholder: "Например: Chrome 138, Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Сообщения об ошибках / скриншоты
+      description: Если есть ошибки в DevTools или на странице chrome://extensions, вставьте их сюда.

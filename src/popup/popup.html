@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WebTranslator</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- Header -->
+      <header class="header">
+        <div class="brand">
+          <img src="../../icons/icon32.png" alt="WebTranslator" class="brand-icon" />
+          <div>
+            <h1 class="brand-title">WebTranslator</h1>
+            <select id="providerQuickSelect" class="provider-select" title="Движок перевода" aria-label="Движок перевода">
+              <option value="google_free">Google Translate</option>
+              <option value="local_llm">Локальная LLM</option>
+              <option value="browser_ai">Нейросеть браузера</option>
+              <option value="deepl">DeepL API</option>
+              <option value="libretranslate">LibreTranslate</option>
+              <option value="openai">OpenAI API</option>
+            </select>
+          </div>
+        </div>
+        <button id="openOptionsBtn" class="icon-btn" title="Настройки" aria-label="Настройки">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </header>
+
+      <!-- Full-page Translation Card -->
+      <section class="card" id="pageCard">
+        <div class="card-header">
+          <span class="card-title">Перевод всей страницы</span>
+          <span id="pageStatusPill" class="status-pill">Оригинал</span>
+        </div>
+
+        <div id="pageUnsupportedNote" class="note hidden">
+          На системных страницах браузера перевод страницы недоступен, но текстовый переводчик ниже работает.
+        </div>
+
+        <div id="pageControls">
+          <div class="page-row">
+            <label class="field-inline" for="pageTargetLang">
+              <span>На язык:</span>
+              <select id="pageTargetLang" class="select"></select>
+            </label>
+            <div class="segmented" role="group" aria-label="Режим перевода страницы">
+              <button type="button" id="modeReplaceBtn" class="seg-btn active" data-mode="replace">Замена</button>
+              <button type="button" id="modeBilingualBtn" class="seg-btn" data-mode="bilingual">Двуязычно</button>
+            </div>
+          </div>
+
+          <div class="page-actions">
+            <button id="translatePageBtn" class="btn btn-primary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                <path d="M2 12h20" />
+              </svg>
+              <span id="translatePageBtnText">Перевести страницу</span>
+            </button>
+            <button id="restorePageBtn" class="btn btn-secondary hidden" type="button">Оригинал</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Manual Text Translator Card -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Перевод текста</span>
+          <span id="detectedLangHint" class="muted-small"></span>
+        </div>
+
+        <div class="lang-bar">
+          <select id="manualSourceLang" class="select flex-1" aria-label="Исходный язык"></select>
+          <button id="swapLangsBtn" class="icon-btn" type="button" title="Поменять языки местами" aria-label="Поменять языки">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m7 16-4-4 4-4" />
+              <path d="M3 12h18" />
+              <path d="m17 8 4 4-4 4" />
+            </svg>
+          </button>
+          <select id="manualTargetLang" class="select flex-1" aria-label="Целевой язык"></select>
+        </div>
+
+        <div class="textarea-wrap">
+          <textarea
+            id="manualInput"
+            class="textarea"
+            rows="3"
+            placeholder="Введите или вставьте текст для перевода..."
+            spellcheck="false"
+          ></textarea>
+          <button id="clearInputBtn" class="clear-btn hidden" type="button" title="Очистить" aria-label="Очистить">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div id="manualOutputBox" class="output-box hidden">
+          <div id="manualOutputText" class="output-text"></div>
+          <div id="manualPhonetic" class="phonetic hidden"></div>
+          <div id="manualDict" class="dict hidden"></div>
+          <div class="output-actions">
+            <span id="charCount" class="muted-small"></span>
+            <div class="action-group">
+              <button id="speakOutputBtn" class="icon-btn" type="button" title="Озвучить перевод" aria-label="Озвучить">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+              </button>
+              <button id="copyOutputBtn" class="icon-btn" type="button" title="Копировать перевод" aria-label="Копировать">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="14" height="14" x="8" y="8" rx="2" />
+                  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Features Toggles -->
+      <section class="card toggles-card">
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-title">Перевод выделенного текста</span>
+            <span class="toggle-sub">Кнопка рядом с курсором · Alt+Shift+S</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleSelection" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="toggle-title">Перевод при вводе на сайтах</span>
+            <span class="toggle-sub">Живая подсказка · 3×Пробел · Alt+Shift+I</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleInput" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="input-lang-row">
+          <span class="muted-small">Язык перевода для полей ввода:</span>
+          <select id="inputTargetLang" class="select select-sm"></select>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

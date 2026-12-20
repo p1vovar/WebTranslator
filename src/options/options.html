@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Настройки — WebTranslator</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <header class="topbar">
+        <div class="brand">
+          <img src="../../icons/icon48.png" alt="WebTranslator" class="brand-logo" />
+          <div>
+            <h1>WebTranslator</h1>
+            <p class="subtitle">Настройки перевода страниц, выделения и вводимого текста</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="saveStatus" class="save-status hidden">Сохранено</span>
+          <button id="saveBtn" class="btn btn-primary" type="button">Сохранить настройки</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. Languages & Appearance -->
+        <section class="card">
+          <h2>Языки и оформление</h2>
+          <div class="grid-2">
+            <label class="field">
+              <span>Исходный язык по умолчанию</span>
+              <select id="sourceLang" class="input"></select>
+            </label>
+            <label class="field">
+              <span>Целевой язык (страницы и выделение)</span>
+              <select id="targetLang" class="input"></select>
+            </label>
+            <label class="field">
+              <span>Целевой язык для вводимого текста</span>
+              <select id="inputTargetLang" class="input"></select>
+              <small>Например, вводите на русском — получаете перевод на английском</small>
+            </label>
+            <label class="field">
+              <span>Тема интерфейса</span>
+              <select id="theme" class="input">
+                <option value="auto">Системная (авто)</option>
+                <option value="light">Светлая</option>
+                <option value="dark">Тёмная</option>
+              </select>
+            </label>
+          </div>
+        </section>
+
+        <!-- 2. Translation Provider -->
+        <section class="card">
+          <h2>Движок перевода</h2>
+          <div class="field">
+            <span>Провайдер</span>
+            <select id="provider" class="input">
+              <option value="google_free">Google Translate (бесплатно, без API-ключа)</option>
+              <option value="local_llm">Локальная нейросеть (Ollama / LM Studio / llama.cpp)</option>
+              <option value="browser_ai">Встроенная нейросеть браузера (Chrome AI, офлайн)</option>
+              <option value="deepl">DeepL API (требуется ключ)</option>
+              <option value="libretranslate">LibreTranslate / свой сервер</option>
+              <option value="openai">OpenAI-совместимый API (LLM)</option>
+            </select>
+          </div>
+
+          <!-- Local Neural Network (Ollama / LM Studio / llama.cpp) -->
+          <div id="providerLocalLlm" class="provider-panel hidden">
+            <div class="grid-2">
+              <label class="field">
+                <span>Локальный сервер</span>
+                <select id="localLlmBackend" class="input">
+                  <option value="ollama">Ollama (localhost:11434)</option>
+                  <option value="lmstudio">LM Studio (localhost:1234)</option>
+                  <option value="llamacpp">llama.cpp / LocalAI / vLLM (localhost:8080)</option>
+                  <option value="custom">Другой OpenAI-совместимый сервер</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Адрес сервера (URL)</span>
+                <input id="localLlmUrl" type="url" class="input" placeholder="http://localhost:11434" />
+              </label>
+            </div>
+
+            <div class="field">
+              <span>Модель</span>
+              <div class="inline-action-row">
+                <input id="localLlmModel" type="text" class="input" placeholder="qwen2.5:7b, gemma3:4b, llama3.2..." />
+                <button id="refreshLocalModelsBtn" class="btn btn-secondary btn-sm" type="button">
+                  Найти модели
+                </button>
+              </div>
+              <div id="localModelsPickerWrap" class="hidden">
+                <select id="localModelsSelect" class="input"></select>
+              </div>
+              <small id="localModelsHint">Нажмите «Найти модели», чтобы загрузить список установленных моделей с локального сервера.</small>
+            </div>
+
+            <div class="grid-3">
+              <label class="field">
+                <span>Температура</span>
+                <input id="localLlmTemperature" type="number" min="0" max="1" step="0.1" class="input" />
+              </label>
+              <label class="field">
+                <span>Таймаут (сек)</span>
+                <input id="localLlmTimeoutSec" type="number" min="5" max="300" step="5" class="input" />
+              </label>
+              <label class="field">
+                <span>API-ключ (необязательно)</span>
+                <input id="localLlmApiKey" type="password" class="input" placeholder="Если сервер требует ключ" autocomplete="off" />
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Дополнительные инструкции для перевода (необязательно)</span>
+              <input
+                id="localLlmContextPrompt"
+                type="text"
+                class="input"
+                placeholder="Например: Используй технический стиль и сохраняй IT-термины"
+              />
+            </label>
+
+            <div id="ollamaCorsHint" class="info-callout">
+              <strong>Совет для Ollama:</strong> если сервер возвращает <code>403 Forbidden</code>, разрешите запросы от расширений браузера — выполните в PowerShell
+              <code>setx OLLAMA_ORIGINS "*"</code> и перезапустите Ollama.
+            </div>
+          </div>
+
+          <!-- Chrome Built-in AI Translator -->
+          <div id="providerBrowserAi" class="provider-panel hidden">
+            <div class="info-callout">
+              <strong>Полностью офлайн внутри браузера:</strong> использует встроенный Chrome Translator AI (Chrome 138+). Не требует установки Ollama и не отправляет текст в интернет.
+            </div>
+            <div class="test-row">
+              <button id="downloadBrowserAiBtn" class="btn btn-secondary btn-sm" type="button">
+                Проверить / загрузить языковую модель
+              </button>
+              <span id="browserAiStatusText" class="test-result"></span>
+            </div>
+          </div>
+
+          <!-- DeepL Settings -->
+          <div id="providerDeepl" class="provider-panel hidden">
+            <label class="field">
+              <span>API-ключ DeepL</span>
+              <input id="deeplApiKey" type="password" class="input" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx" autocomplete="off" />
+            </label>
+            <label class="check-row">
+              <input id="deeplFreeApi" type="checkbox" />
+              <span>Использовать бесплатный эндпоинт (api-free.deepl.com)</span>
+            </label>
+          </div>
+
+          <!-- LibreTranslate Settings -->
+          <div id="providerLibre" class="provider-panel hidden">
+            <label class="field">
+              <span>URL сервера LibreTranslate</span>
+              <input id="libreUrl" type="url" class="input" placeholder="https://libretranslate.com/translate" />
+            </label>
+            <label class="field">
+              <span>API-ключ (если требуется сервером)</span>
+              <input id="libreApiKey" type="password" class="input" placeholder="Необязательно" autocomplete="off" />
+            </label>
+          </div>
+
+          <!-- OpenAI-compatible Settings -->
+          <div id="providerOpenai" class="provider-panel hidden">
+            <label class="field">
+              <span>Endpoint URL (chat/completions)</span>
+              <input id="openaiUrl" type="url" class="input" placeholder="https://api.openai.com/v1/chat/completions" />
+            </label>
+            <div class="grid-2">
+              <label class="field">
+                <span>API-ключ</span>
+                <input id="openaiApiKey" type="password" class="input" placeholder="sk-..." autocomplete="off" />
+              </label>
+              <label class="field">
+                <span>Модель</span>
+                <input id="openaiModel" type="text" class="input" placeholder="gpt-4o-mini" />
+              </label>
+            </div>
+          </div>
+
+          <div class="test-row">
+            <button id="testProviderBtn" class="btn btn-secondary" type="button">Проверить подключение</button>
+            <span id="testProviderResult" class="test-result"></span>
+          </div>
+        </section>
+
+        <!-- 3. Full-Page Translation -->
+        <section class="card">
+          <h2>Перевод всей страницы</h2>
+          <label class="field">
+            <span>Режим отображения перевода</span>
+            <select id="pageMode" class="input">
+              <option value="replace">Замена текста (компактно, сохраняет верстку)</option>
+              <option value="bilingual">Двуязычный режим (оригинал + перевод под абзацем)</option>
+            </select>
+          </label>
+          <label class="check-row">
+            <input id="translateTitle" type="checkbox" />
+            <span>Переводить заголовок вкладки (document.title)</span>
+          </label>
+          <label class="check-row">
+            <input id="observeDynamicContent" type="checkbox" />
+            <span>Автоматически переводить динамически подгружаемый контент при прокрутке</span>
+          </label>
+          <label class="check-row">
+            <input id="showPageFloatingBar" type="checkbox" />
+            <span>Показывать плавающую панель управления в углу переведённой страницы</span>
+          </label>
+        </section>
+
+        <!-- 4. Selection Translation -->
+        <section class="card">
+          <h2>Перевод выделенного курсором текста</h2>
+          <label class="check-row">
+            <input id="selectionEnabled" type="checkbox" />
+            <span>Включить перевод при выделении текста на странице</span>
+          </label>
+          <label class="field">
+            <span>Способ активации</span>
+            <select id="selectionTrigger" class="input">
+              <option value="button">Показывать кнопку рядом с выделением</option>
+              <option value="instant">Переводить сразу после выделения</option>
+              <option value="alt_key">Переводить только при удержании клавиши Alt</option>
+            </select>
+          </label>
+          <label class="check-row">
+            <input id="selectionShowDictionary" type="checkbox" />
+            <span>Показывать словарь и варианты перевода для отдельных слов</span>
+          </label>
+        </section>
+
+        <!-- 5. Input Translation -->
+        <section class="card">
+          <h2>Перевод вводимого текста в полях на сайтах</h2>
+          <label class="check-row">
+            <input id="inputEnabled" type="checkbox" />
+            <span>Включить перевод текста в полях ввода, комментариях и чатах</span>
+          </label>
+          <div class="grid-2">
+            <label class="field">
+              <span>Режим помощника ввода</span>
+              <select id="inputMode" class="input">
+                <option value="live">Живая подсказка перевода при вводе</option>
+                <option value="button">Плавающая кнопка у активного поля</option>
+                <option value="hotkey_only">Только по горячей клавише или 3×Пробел</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Задержка живого предпросмотра (мс)</span>
+              <input id="inputDebounceMs" type="number" min="200" max="2000" step="50" class="input" />
+            </label>
+          </div>
+          <label class="check-row">
+            <input id="inputTripleSpace" type="checkbox" />
+            <span>Быстрый перевод и замена текста по тройному нажатию пробела (3×Пробел)</span>
+          </label>
+          <label class="check-row">
+            <input id="inputSmartFlip" type="checkbox" />
+            <span>Умное переключение направления (если вводите уже на целевом языке — перевести на основной)</span>
+          </label>
+        </section>
+
+        <!-- 6. Shortcuts & Exclusions -->
+        <section class="card">
+          <h2>Горячие клавиши и исключения</h2>
+          <div class="shortcuts-box">
+            <div class="shortcut-item">
+              <span>Перевести всю страницу / вернуть оригинал</span>
+              <kbd>Alt + Shift + P</kbd>
+            </div>
+            <div class="shortcut-item">
+              <span>Перевести выделенный текст</span>
+              <kbd>Alt + Shift + S</kbd>
+            </div>
+            <div class="shortcut-item">
+              <span>Перевести текст в активном поле ввода</span>
+              <kbd>Alt + Shift + I</kbd>
+            </div>
+            <button id="openShortcutsBtn" class="btn btn-secondary btn-sm" type="button">
+              Изменить горячие клавиши в браузере
+            </button>
+          </div>
+
+          <label class="field">
+            <span>Исключённые домены (авто-подсказки выделения и ввода будут отключены)</span>
+            <textarea
+              id="excludedDomains"
+              class="input textarea"
+              rows="3"
+              placeholder="По одному домену на строку, например:&#10;localhost&#10;docs.google.com"
+            ></textarea>
+          </label>
+        </section>
+
+        <!-- 7. History -->
+        <section class="card">
+          <div class="card-head-row">
+            <h2>История переводов</h2>
+            <div class="history-controls">
+              <label class="check-inline">
+                <input id="saveHistory" type="checkbox" />
+                <span>Сохранять историю</span>
+              </label>
+              <button id="clearHistoryBtn" class="btn btn-danger btn-sm" type="button">Очистить</button>
+            </div>
+          </div>
+          <input id="historySearch" type="search" class="input" placeholder="Поиск по истории переводов..." />
+          <div id="historyList" class="history-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

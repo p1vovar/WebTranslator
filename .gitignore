@@ -1,0 +1,25 @@
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Dependencies & logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Local build / packaging artifacts
+dist/
+build/
+*.zip
+*.crx
+*.pem
+
+# Temporary linter IR / allow outputs
+*.ir.jsonl
+.env
+.env.local
