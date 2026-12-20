@@ -1,5 +1,7 @@
 # WebTranslator
 
+**Русский** | [English](README.en.md)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-indigo.svg)](LICENSE)
 [![Manifest V3](https://img.shields.io/badge/Chrome%20Extension-Manifest%20V3-0ea5e9.svg)](manifest.json)
 [![Architecture: deslop-please](https://img.shields.io/badge/deslop--please-ok-10b981.svg)](https://github.com/deterministic-machines/deslop-please)
